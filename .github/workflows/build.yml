@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - '**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: windows-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: 还原依赖
+        run: dotnet restore YaoRen.Plugin/YaoRen.Plugin.csproj
+
+      - name: 编译
+        run: dotnet build YaoRen.Plugin/YaoRen.Plugin.csproj -c Release --no-restore --nologo
+
+      - name: 校验清单
+        shell: pwsh
+        run: |
+          $manifest = Get-Content YaoRen.Plugin/manifest.yml -Raw
+          if ($manifest -notmatch '(?m)^id:\s*\S+') { throw 'manifest.yml 缺少 id 字段' }
+          if ($manifest -notmatch '(?m)^apiVersion:') { throw 'manifest.yml 缺少 apiVersion 字段' }
+          Write-Host 'manifest.yml 校验通过'

@@ -1,0 +1,81 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="640"
+        x:Class="YaoRen.Plugin.Views.ImportDialog"
+        Title="导入名单"
+        Width="520" Height="640" MinWidth="460" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+    <Grid Margin="18,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <StackPanel Grid.Row="0" Orientation="Vertical" Margin="0,0,0,8">
+            <TextBlock Text="导入名单" FontSize="19" FontWeight="Bold"/>
+            <TextBlock x:Name="FileText" Text="尚未选择文件" FontSize="12" Opacity="0.7"/>
+        </StackPanel>
+
+        <!-- 解析选项 -->
+        <StackPanel Grid.Row="1" x:Name="OptionsPanel" Margin="0,2,0,8" Spacing="8">
+            <!-- txt 选项 -->
+            <StackPanel x:Name="TxtOptions" IsVisible="False">
+                <CheckBox x:Name="WholeLineAsName" Content="整行作为一个姓名（关闭时自动按空格/逗号/顿号拆分）"/>
+            </StackPanel>
+            <!-- csv 选项 -->
+            <StackPanel x:Name="CsvOptions" IsVisible="False" Spacing="6">
+                <TextBlock x:Name="CsvHeaderPreview" Text="" FontSize="12" TextWrapping="Wrap" Opacity="0.8"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="姓名在第" VerticalAlignment="Center"/>
+                    <NumericUpDown x:Name="NameColumnBox" Value="1" Minimum="1" Maximum="50" Width="110" Height="34"/>
+                    <TextBlock Text="列" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <CheckBox x:Name="HasGender" Content="含性别列，位于第" VerticalAlignment="Center"/>
+                    <NumericUpDown x:Name="GenderColumnBox" Value="2" Minimum="1" Maximum="50" Width="110" Height="34" IsEnabled="False"/>
+                    <TextBlock Text="列" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="男性关键字" VerticalAlignment="Center"/>
+                    <TextBox x:Name="MaleKeywordBox" Text="男" Width="120" Height="34"/>
+                    <TextBlock Text="女性关键字" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    <TextBox x:Name="FemaleKeywordBox" Text="女" Width="120" Height="34"/>
+                </StackPanel>
+                <CheckBox x:Name="HasHeader" Content="首行为标题行（导入时跳过）"/>
+            </StackPanel>
+            <!-- json 选项 -->
+            <StackPanel x:Name="JsonOptions" IsVisible="False" Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="男性关键字" VerticalAlignment="Center"/>
+                <TextBox x:Name="MaleKeywordBox2" Text="男" Width="120" Height="34"/>
+                <TextBlock Text="女性关键字" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <TextBox x:Name="FemaleKeywordBox2" Text="女" Width="120" Height="34"/>
+            </StackPanel>
+            <Button x:Name="ReparseButton" Content="重新解析" Click="OnReparseClick" HorizontalAlignment="Left"/>
+        </StackPanel>
+
+        <!-- 分析结果 -->
+        <StackPanel Grid.Row="2" Spacing="4" Margin="0,0,0,6">
+            <TextBlock x:Name="SummaryText" Text="" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="被跳过的行：" FontSize="12" Opacity="0.8"
+                       IsVisible="{Binding #SkippedList.IsVisible}"/>
+            <ListBox x:Name="SkippedList" Height="92" FontSize="12" IsVisible="False"/>
+        </StackPanel>
+
+        <!-- 名字预览 -->
+        <ListBox Grid.Row="3" x:Name="PreviewList" FontSize="13"/>
+
+        <!-- 底部按钮 -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0" Spacing="10">
+            <Button Content="取消" Width="96" Height="34" Click="OnCancelClick"/>
+            <Button x:Name="ConfirmButton" Content="导入" Width="96" Height="34" Classes="accent"
+                    Click="OnConfirmClick" IsEnabled="False"/>
+        </StackPanel>
+    </Grid>
+</Window>

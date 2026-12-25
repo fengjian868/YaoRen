@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="76" d:DesignHeight="76"
+        x:Class="YaoRen.Plugin.Views.QuickPickWindow"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Width="76" Height="76">
+    <Button x:Name="PickButton" Width="64" Height="64"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="#E86C5CE7" CornerRadius="32"
+            Foreground="White" FontSize="26" FontWeight="Bold"
+            Content="摇"
+            PointerPressed="OnPointerPressed"
+            PointerMoved="OnPointerMoved"
+            PointerReleased="OnPointerReleased"
+            Click="OnPickClick"/>
+</Window>

@@ -1,0 +1,109 @@
+name: build-cipx
+
+on:
+  push:
+    branches:
+      - master
+      - main
+    tags:
+      - '*.*.*.*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-cipx:
+    name: build-cipx
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is-release: ${{ steps.version.outputs.is-release }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: 确定版本号
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME:-}"
+          if [[ "${GITHUB_REF_TYPE:-branch}" == "tag" && "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "version=$TAG" >> "$GITHUB_OUTPUT"
+            echo "is-release=true" >> "$GITHUB_OUTPUT"
+          else
+            MANIFEST_VERSION="$(grep -E '^version:' YaoRen.Plugin/manifest.yml | awk '{print $2}')"
+            echo "version=$MANIFEST_VERSION" >> "$GITHUB_OUTPUT"
+            echo "is-release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 构建并打包 CIPX
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $version = $env:RELEASE_VERSION
+          ./scripts/Package-Release.ps1 -Version $version
+          $directory = "artifacts/release/$version"
+          $package = 'YaoRen.Plugin.cipx'
+          Copy-Item "$directory/$package", "$directory/$package.md5.txt", "$directory/release-notes.md" -Destination artifacts/
+
+      - name: 上传构建产物
+        id: upload
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: YaoRen.Plugin-cipx
+          if-no-files-found: error
+          path: |
+            artifacts/YaoRen.Plugin.cipx
+            artifacts/YaoRen.Plugin.cipx.md5.txt
+            artifacts/release-notes.md
+
+      - name: 生成构建摘要
+        if: github.event_name != 'pull_request'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          REPO="$GITHUB_REPOSITORY"
+          RUN_ID="$GITHUB_RUN_ID"
+          SHA="$GITHUB_SHA"
+          ARTIFACT_URL="https://nightly.link/$REPO/actions/artifacts/$ARTIFACT_ID.zip"
+          {
+            echo "# CIPX 插件包构建"
+            echo
+            echo "- **版本**：$VERSION"
+            echo "- **提交**：$SHA"
+            echo "- **跑道**：#$GITHUB_RUN_NUMBER"
+            echo
+            echo "- [GitHub Actions 下载](https://github.com/$REPO/actions/runs/$RUN_ID)"
+            echo "- [Nightly.link 下载]($ARTIFACT_URL)"
+            echo "- [GhProxy 加速镜像](https://ghproxy.net/$ARTIFACT_URL)"
+            echo "- [GhProxy 镜像](https://gh-proxy.com/$ARTIFACT_URL)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 发布 GitHub Release
+        if: steps.version.outputs.is-release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$VERSION" \
+            --notes-file "artifacts/release-notes.md" \
+            "artifacts/YaoRen.Plugin.cipx" \
+            "artifacts/YaoRen.Plugin.cipx.md5.txt"

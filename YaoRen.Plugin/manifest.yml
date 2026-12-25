@@ -1,0 +1,9 @@
+id: YaoRen.Plugin
+name: 摇人器 YaoRen
+description: 课堂随机抽人插件：导入名单并自动分析（xlsx/xls/csv/txt/json）、按当前科目自动切换名单、公平抽取与不重复轮次、历史统计、语音播报与结果窗口、悬浮快速抽取。
+entranceAssembly: "YaoRen.Plugin.dll"
+url: https://github.com/fengjian868/YaoRen
+author: fengjian868
+version: 0.1.0.0
+apiVersion: 2.1.1.0
+icon: icon.png
