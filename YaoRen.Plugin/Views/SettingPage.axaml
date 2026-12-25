@@ -199,10 +199,27 @@
             <ci:IconText Glyph="&#xE7F8;" Text="悬浮窗" Margin="0,0,0,4"/>
             <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE7F8;}"
                                    Header="悬浮快速抽取球"
-                                   Description="常驻屏幕的小圆钮，点击即摇一人，拖动换位置">
+                                   Description="常驻屏幕的小圆钮，点击即抽一人，拖动换位置">
                 <fa:SettingsExpander.Footer>
                     <ToggleSwitch x:Name="QuickPickToggle" IsCheckedChanged="OnQuickPickToggled"/>
                 </fa:SettingsExpander.Footer>
+                <fa:SettingsExpanderItem IsClickEnabled="false">
+                    <StackPanel Spacing="8" Margin="0,4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="外形" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="ShapeBox" Width="120" Height="34" SelectionChanged="OnShapeChanged">
+                                <ComboBoxItem Content="圆球"/>
+                                <ComboBoxItem Content="方框"/>
+                            </ComboBox>
+                            <TextBlock Text="大小" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            <NumericUpDown x:Name="SizeBox" Minimum="32" Maximum="96" Increment="4"
+                                           Width="110" Height="34" ValueChanged="OnSizeChanged"/>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="DraggableToggle" Content="允许拖动换位置"
+                                      IsCheckedChanged="OnDraggableChanged"/>
+                        <TextBlock Text="提示：拖动开关关闭后，悬浮球只能点击抽取，不会误移动。" FontSize="11" Opacity="0.7"/>
+                    </StackPanel>
+                </fa:SettingsExpanderItem>
             </fa:SettingsExpander>
 
             <!-- ============ 历史记录 ============ -->

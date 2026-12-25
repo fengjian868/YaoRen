@@ -28,6 +28,18 @@ public enum DrawMode
 }
 
 /// <summary>
+/// 悬浮摇人球的外形。
+/// </summary>
+public enum QuickPickShape
+{
+    /// <summary>圆球。</summary>
+    Ball = 0,
+
+    /// <summary>方框（圆角矩形）。</summary>
+    Square = 1
+}
+
+/// <summary>
 /// 名单中的一个学生。
 /// </summary>
 public class Student

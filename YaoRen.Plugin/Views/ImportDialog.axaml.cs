@@ -62,8 +62,16 @@ public partial class ImportDialog : Window
 
     private void OnReparseClick(object? sender, RoutedEventArgs e) => Reparse();
 
+    private void OnAutoDetectChanged(object? sender, RoutedEventArgs e)
+    {
+        ManualColumnsPanel.IsEnabled = AutoDetectColumns.IsChecked != true;
+    }
+
     private void Reparse()
     {
+        var autoColumns = AutoDetectColumns.IsChecked == true;
+        var nameColumn = (int)(NameColumnBox.Value ?? 1);
+        var genderColumn = HasGender.IsChecked == true ? (int)(GenderColumnBox.Value ?? 1) : 0;
         try
         {
             var ext = Path.GetExtension(_fileName).ToLowerInvariant();
@@ -73,11 +81,12 @@ public partial class ImportDialog : Window
                 _report = RosterImporter.ParseExcel(
                     stream,
                     _fileName,
-                    (int)(NameColumnBox.Value ?? 1),
-                    HasGender.IsChecked == true ? (int)(GenderColumnBox.Value ?? 1) : 0,
+                    nameColumn,
+                    genderColumn,
                     MaleKeywordBox.Text ?? "男",
                     FemaleKeywordBox.Text ?? "女",
-                    HasHeader.IsChecked == true);
+                    HasHeader.IsChecked == true,
+                    autoColumns);
             }
             else
             {
@@ -85,11 +94,12 @@ public partial class ImportDialog : Window
                 {
                     ".csv" => RosterImporter.ParseCsv(
                         _content ?? "",
-                        (int)(NameColumnBox.Value ?? 1),
-                        HasGender.IsChecked == true ? (int)(GenderColumnBox.Value ?? 1) : 0,
+                        nameColumn,
+                        genderColumn,
                         MaleKeywordBox.Text ?? "男",
                         FemaleKeywordBox.Text ?? "女",
-                        HasHeader.IsChecked == true),
+                        HasHeader.IsChecked == true,
+                        autoColumns),
                     ".json" => RosterImporter.ParseSecRandomJson(
                         _content ?? "",
                         MaleKeywordBox2.Text ?? "男",

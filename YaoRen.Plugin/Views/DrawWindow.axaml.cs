@@ -19,8 +19,7 @@ public partial class DrawWindow : Window
     private readonly DispatcherTimer _timer = new();
     private double _interval = 42;
 
-    public DrawWindow(string finalNames, string rosterName, double duration, CancellationToken token,
-        string subInfo, List<string> rollPool)
+    public DrawWindow(string finalNames, double duration, CancellationToken token, List<string> rollPool)
     {
         InitializeComponent();
         _finalNames = finalNames;
@@ -28,8 +27,6 @@ public partial class DrawWindow : Window
         _token = token;
         _rollPool = rollPool;
 
-        TitleText.Text = $"来自名单「{rosterName}」";
-        SubText.Text = subInfo;
         RollText.Text = "...";
 
         // 屏幕中央偏上显示

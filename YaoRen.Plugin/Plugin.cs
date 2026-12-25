@@ -201,11 +201,6 @@ public class Plugin : PluginBase
 
             if (Settings.ShowResultWindow)
             {
-                var subInfo = (_link?.CurrentSubjectName is { Length: > 0 } subject ? subject + " · " : "") +
-                              (options.Mode == DrawMode.NoRepeatRound
-                                  ? $"本轮不重复 · 本轮剩余 {result.RoundRemaining} 人"
-                                      + (result.RoundWrapped ? " · 已开启新一轮" : "")
-                                  : "加权公平");
                 var rollPool = roster.Students
                     .Where(s => !s.IsExcluded && !string.IsNullOrWhiteSpace(s.Name))
                     .Select(s => s.Name)
@@ -215,7 +210,7 @@ public class Plugin : PluginBase
                     rollPool = [names];
                 }
 
-                var window = new DrawWindow(names, roster.Name, duration, cts.Token, subInfo, rollPool);
+                var window = new DrawWindow(names, duration, cts.Token, rollPool);
                 window.Show();
             }
 

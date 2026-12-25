@@ -15,7 +15,7 @@
             HorizontalAlignment="Center" VerticalAlignment="Center"
             Background="#E86C5CE7" CornerRadius="32"
             Foreground="White" FontSize="26" FontWeight="Bold"
-            Content="摇"
+            Content="抽"
             PointerPressed="OnPointerPressed"
             PointerMoved="OnPointerMoved"
             PointerReleased="OnPointerReleased"

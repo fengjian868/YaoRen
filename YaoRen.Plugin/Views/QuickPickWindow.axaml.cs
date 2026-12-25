@@ -25,12 +25,45 @@ public partial class QuickPickWindow : Window
         InitializeComponent();
         _plugin = plugin;
 
+        ApplyAppearance();
         UpdateTooltip();
-        _plugin.Settings.PropertyChanged += (_, _) => UpdateTooltip();
+        _plugin.Settings.PropertyChanged += OnSettingsChanged;
         if (_plugin.Rosters != null) _plugin.Rosters.ActiveRosterChanged += UpdateTooltip;
     }
 
     private RosterService? Rosters => IAppHost.TryGetService<RosterService>();
+
+    private void OnSettingsChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(Models.Settings.QuickPickSize)
+            or nameof(Models.Settings.QuickPickShape)
+            or nameof(Models.Settings.QuickPickDraggable)
+            or nameof(Models.Settings.ActiveRosterId))
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (e.PropertyName is not nameof(Models.Settings.ActiveRosterId))
+                {
+                    ApplyAppearance();
+                }
+                UpdateTooltip();
+            });
+        }
+    }
+
+    /// <summary>按设置应用悬浮球的大小、外形与文字。</summary>
+    private void ApplyAppearance()
+    {
+        var size = Math.Clamp(_plugin.Settings.QuickPickSize, 32, 96);
+        Width = size + 12;
+        Height = size + 12;
+        PickButton.Width = size;
+        PickButton.Height = size;
+        PickButton.FontSize = Math.Max(15, size * 0.42);
+        PickButton.CornerRadius = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Ball
+            ? new CornerRadius(size / 2)
+            : new CornerRadius(14);
+    }
 
     public void RestorePosition()
     {
@@ -70,15 +103,19 @@ public partial class QuickPickWindow : Window
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             _lastPointerScreen = e.GetPosition(null);
-            _dragging = true;
+            _dragging = _plugin.Settings.QuickPickDraggable;
             _suppressClick = false;
-            e.Pointer.Capture(PickButton);
+            if (_dragging)
+            {
+                e.Pointer.Capture(PickButton);
+            }
         }
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (!_dragging || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (!_dragging || !_plugin.Settings.QuickPickDraggable ||
+            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }

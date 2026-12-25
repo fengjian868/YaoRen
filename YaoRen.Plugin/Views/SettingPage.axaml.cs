@@ -63,6 +63,9 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
         SpeechBeforeBox.Text = _plugin.Settings.SpeechBeforeText;
         SpeechAfterBox.Text = _plugin.Settings.SpeechAfterText;
         QuickPickToggle.IsChecked = _plugin.Settings.ShowQuickPick;
+        ShapeBox.SelectedIndex = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Square ? 1 : 0;
+        SizeBox.Value = (decimal)_plugin.Settings.QuickPickSize;
+        DraggableToggle.IsChecked = _plugin.Settings.QuickPickDraggable;
     }
 
     // ---------- 名单管理 ----------
@@ -519,6 +522,25 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
     {
         _plugin.Settings.ShowQuickPick = QuickPickToggle.IsChecked == true;
         _plugin.UpdateQuickPickWindow();
+    }
+
+    private void OnShapeChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_plugin == null) return;
+        _plugin.Settings.QuickPickShape =
+            ShapeBox.SelectedIndex == 1 ? Models.QuickPickShape.Square : Models.QuickPickShape.Ball;
+    }
+
+    private void OnSizeChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        if (_plugin == null || e.NewValue == null) return;
+        _plugin.Settings.QuickPickSize = (double)e.NewValue.Value;
+    }
+
+    private void OnDraggableChanged(object? sender, RoutedEventArgs e)
+    {
+        if (_plugin == null) return;
+        _plugin.Settings.QuickPickDraggable = DraggableToggle.IsChecked == true;
     }
 
     // ---------- 历史记录 ----------

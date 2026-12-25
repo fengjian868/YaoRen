@@ -32,15 +32,19 @@
             <!-- csv 选项 -->
             <StackPanel x:Name="CsvOptions" IsVisible="False" Spacing="6">
                 <TextBlock x:Name="CsvHeaderPreview" Text="" FontSize="12" TextWrapping="Wrap" Opacity="0.8"/>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Text="姓名在第" VerticalAlignment="Center"/>
-                    <NumericUpDown x:Name="NameColumnBox" Value="1" Minimum="1" Maximum="50" Width="110" Height="34"/>
-                    <TextBlock Text="列" VerticalAlignment="Center"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <CheckBox x:Name="HasGender" Content="含性别列，位于第" VerticalAlignment="Center"/>
-                    <NumericUpDown x:Name="GenderColumnBox" Value="2" Minimum="1" Maximum="50" Width="110" Height="34" IsEnabled="False"/>
-                    <TextBlock Text="列" VerticalAlignment="Center"/>
+                <CheckBox x:Name="AutoDetectColumns" Content="自动识别姓名/性别列（推荐，取消后手动指定）" IsChecked="True"
+                          Checked="OnAutoDetectChanged" Unchecked="OnAutoDetectChanged"/>
+                <StackPanel x:Name="ManualColumnsPanel" IsEnabled="False" Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="姓名在第" VerticalAlignment="Center"/>
+                        <NumericUpDown x:Name="NameColumnBox" Value="1" Minimum="1" Maximum="50" Width="110" Height="34"/>
+                        <TextBlock Text="列" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <CheckBox x:Name="HasGender" Content="含性别列，位于第" VerticalAlignment="Center"/>
+                        <NumericUpDown x:Name="GenderColumnBox" Value="2" Minimum="1" Maximum="50" Width="110" Height="34" IsEnabled="False"/>
+                        <TextBlock Text="列" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <TextBlock Text="男性关键字" VerticalAlignment="Center"/>
@@ -48,7 +52,7 @@
                     <TextBlock Text="女性关键字" VerticalAlignment="Center" Margin="8,0,0,0"/>
                     <TextBox x:Name="FemaleKeywordBox" Text="女" Width="120" Height="34"/>
                 </StackPanel>
-                <CheckBox x:Name="HasHeader" Content="首行为标题行（导入时跳过）"/>
+                <CheckBox x:Name="HasHeader" Content="首行为标题行（自动模式下也会识别表头并跳过）"/>
             </StackPanel>
             <!-- json 选项 -->
             <StackPanel x:Name="JsonOptions" IsVisible="False" Orientation="Horizontal" Spacing="6">

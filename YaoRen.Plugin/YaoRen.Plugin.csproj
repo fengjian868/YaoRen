@@ -18,7 +18,8 @@
         <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.0.1">
             <ExcludeAssets>runtime; native</ExcludeAssets>
         </PackageReference>
-        <!-- Excel (.xlsx/.xls) 名单解析 -->
+        <!-- Excel 解析：xlsx 用 MiniExcel（与 SecRandom 同方案），旧版 xls 用 ExcelDataReader -->
+        <PackageReference Include="MiniExcel" Version="1.45.0" />
         <PackageReference Include="ExcelDataReader" Version="3.9.0" />
     </ItemGroup>
 
@@ -40,7 +41,7 @@
     <!-- 与插件模板一致：宿主（ClassIsland）已自带 SDK 依赖，发布 cipx 时只保留插件自身的依赖副本 -->
     <Target Name="FilterDynamicLoadingDependencies" AfterTargets="ResolvePackageDependenciesForBuild">
         <ItemGroup>
-            <_PluginRuntimeDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'ExcelDataReader.dll'" />
+            <_PluginRuntimeDependency Include="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)%(Extension)' == 'MiniExcelLibs.dll' Or '%(Filename)%(Extension)' == 'ExcelDataReader.dll'" />
             <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" />
             <ReferenceCopyLocalPaths Include="@(_PluginRuntimeDependency)" />
         </ItemGroup>
