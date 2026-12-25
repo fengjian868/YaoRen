@@ -4,6 +4,6 @@ description: 课堂随机抽人插件：导入名单并自动分析（xlsx/xls/c
 entranceAssembly: "YaoRen.Plugin.dll"
 url: https://github.com/fengjian868/YaoRen
 author: fengjian868
-version: 0.1.0.4
+version: 0.1.0.5
 apiVersion: 2.1.0.0
 icon: icon.png

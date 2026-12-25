@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using ClassIsland.Shared;
@@ -9,14 +10,20 @@ using YaoRen.Plugin.Services;
 namespace YaoRen.Plugin.Views;
 
 /// <summary>
-/// 悬浮快速抽取球：点击摇一人，拖动换位置（位置自动记忆），拖动不误触。
+/// 悬浮快速抽取球：点击抽一人，拖动换位置（位置自动记忆），拖动不误触。
+/// 拖动采用 SecRandom FloatingWindow 同款方案：
+/// - 处理器以 handledEventsToo 挂在窗口上（Avalonia Button 会把按下事件标记为已处理，
+///   直接挂在按钮上的 XAML 处理器收不到，这是此前拖不动的根因）；
+/// - 位置更新用「按下时屏幕锚点 + 指针屏幕位移」的绝对锚定公式，无反馈回环；
+/// - Windows 上不用 BeginMoveDrag（原生移动循环会吞掉后续 Click，SecRandom 仅在
+///   Linux/macOS 上走原生路径）。
 /// </summary>
 public partial class QuickPickWindow : Window
 {
     private const double DragThreshold = 6;
 
     private readonly Plugin _plugin;
-    private Point _startPointer;
+    private PixelPoint _startScreenPoint;
     private PixelPoint _startWindowPos;
     private bool _dragging;
     private bool _suppressClick;
@@ -25,6 +32,11 @@ public partial class QuickPickWindow : Window
     {
         InitializeComponent();
         _plugin = plugin;
+
+        // 关键：handledEventsToo=true，否则 Button 内部把 PointerPressed/Released 标记为已处理后收不到
+        AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
 
         ApplyAppearance();
         UpdateTooltip();
@@ -95,7 +107,7 @@ public partial class QuickPickWindow : Window
             try
             {
                 var rosterName = _plugin.Settings.RosterNames.GetValueOrDefault(_plugin.Settings.ActiveRosterId, "未设置名单");
-                ToolTip.SetTip(this, $"摇人器 · 当前名单：{rosterName}\n点击摇人，拖动移动位置");
+                ToolTip.SetTip(this, $"摇人器 · 当前名单：{rosterName}\n点击抽人，拖动移动位置");
             }
             catch
             {
@@ -111,46 +123,56 @@ public partial class QuickPickWindow : Window
             return;
         }
 
-        _dragging = _plugin.Settings.QuickPickDraggable;
         _suppressClick = false;
-        _startPointer = e.GetPosition(this);
+        _dragging = _plugin.Settings.QuickPickDraggable;
         _startWindowPos = Position;
+        // 屏幕空间锚点 = 窗口位置 + 指针相对窗口的 DIP 坐标 × DPI
+        _startScreenPoint = Position + ToPixel(e.GetPosition(this));
+
         if (_dragging)
         {
-            e.Pointer.Capture(PickButton);
+            e.Pointer.Capture(this);
         }
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
-        if (!_dragging || !_plugin.Settings.QuickPickDraggable ||
-            !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (!_dragging || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        // 指针相对窗口的位移即为屏幕位移（窗口移动会被一起算入），直接叠加到当前窗口位置
-        var current = e.GetPosition(this);
-        var dxDip = current.X - _startPointer.X;
-        var dyDip = current.Y - _startPointer.Y;
-        if (Math.Max(Math.Abs(dxDip), Math.Abs(dyDip)) * RenderScaling > DragThreshold)
+        // SecRandom 同款绝对锚定公式：目标位置只由「按下窗口位置 + 指针屏幕位移」决定，
+        // 与当前窗口位置无关，窗口被移动后坐标变化不会形成反馈回环
+        var currentScreenPoint = Position + ToPixel(e.GetPosition(this));
+        var delta = currentScreenPoint - _startScreenPoint;
+        if (Math.Max(Math.Abs(delta.X), Math.Abs(delta.Y)) > DragThreshold)
         {
             _suppressClick = true;
         }
 
-        var dx = (int)Math.Round(dxDip * RenderScaling);
-        var dy = (int)Math.Round(dyDip * RenderScaling);
-        Position = new PixelPoint(Position.X + dx, Position.Y + dy);
+        Position = _startWindowPos + delta;
     }
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (!_dragging)
+        {
+            return;
+        }
+
         _dragging = false;
         e.Pointer.Capture(null);
 
         // 保存位置
         _plugin.Settings.QuickPickX = Position.X;
         _plugin.Settings.QuickPickY = Position.Y;
+    }
+
+    private PixelPoint ToPixel(Point dip)
+    {
+        var scaling = RenderScaling;
+        return new PixelPoint((int)Math.Round(dip.X * scaling), (int)Math.Round(dip.Y * scaling));
     }
 
     private void OnPickClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
