@@ -27,7 +27,7 @@ public partial class QuickPickWindow : Window
 
         UpdateTooltip();
         _plugin.Settings.PropertyChanged += (_, _) => UpdateTooltip();
-        _plugin.Rosters?.ActiveRosterChanged += UpdateTooltip;
+        if (_plugin.Rosters != null) _plugin.Rosters.ActiveRosterChanged += UpdateTooltip;
     }
 
     private RosterService? Rosters => IAppHost.TryGetService<RosterService>();

@@ -109,7 +109,7 @@ classisland://plugins/YaoRen/Pick?gender=female  抽 1 名女生
 | 项目 | 要求 |
 | ---- | ---- |
 | 操作系统 | Windows 10 2004（10.0.19041）及以上，x64 |
-| 主程序 | ClassIsland 2.1.1 及以上 |
+| 主程序 | ClassIsland 2.1.0 及以上 |
 
 ## 构建与调试
 

@@ -72,7 +72,7 @@ classisland://plugins/YaoRen/Pick?gender=female          抽 1 名女生
 
 ## 安装
 
-1. 打开 ClassIsland（2.1.1 及以上）→ **插件市场**，搜索 **摇人器** 安装；
+1. 打开 ClassIsland（2.1.0 及以上）→ **插件市场**，搜索 **摇人器** 安装；
 2. 或到 [Releases](https://github.com/fengjian868/YaoRen/releases/latest) 下载 `YaoRen.Plugin.cipx` 手动安装（下载后请核对文件 MD5）；
 3. 打开 **应用设置 → 摇人器**，导入名单即可开始使用。
 

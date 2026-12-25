@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+        <!-- 与 ClassIsland 2.1.0.x 宿主对齐（net8.0 + Avalonia 11） -->
+        <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AvaloniaUseCompiledBindingsByDefault>False</AvaloniaUseCompiledBindingsByDefault>
@@ -9,19 +10,12 @@
         <Prefer32Bit>false</Prefer32Bit>
         <!-- 插件由 ClassIsland 动态加载，依赖需要随插件复制 -->
         <EnableDynamicLoading>True</EnableDynamicLoading>
-        <!-- 允许在非 Windows 平台（CI）上构建 Windows 目标框架 -->
+        <!-- 允许在非 Windows 平台（CI）上构建 -->
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
     </PropertyGroup>
 
-    <PropertyGroup>
-        <!-- Windows SDK 参考包版本，与 IslandCaller 保持一致 -->
-        <WindowsSdkNetVersion>10.0.26100.87</WindowsSdkNetVersion>
-        <WindowsSdkPackageVersion>$(WindowsSdkNetVersion)</WindowsSdkPackageVersion>
-        <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-    </PropertyGroup>
-
     <ItemGroup>
-        <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.2">
+        <PackageReference Include="ClassIsland.PluginSdk" Version="2.1.0.1">
             <ExcludeAssets>runtime; native</ExcludeAssets>
         </PackageReference>
         <!-- Excel (.xlsx/.xls) 名单解析 -->
