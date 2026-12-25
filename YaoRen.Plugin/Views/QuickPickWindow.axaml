@@ -11,7 +11,7 @@
         ShowInTaskbar="False"
         Topmost="True"
         Width="76" Height="76">
-    <Button x:Name="PickButton" Width="64" Height="64"
+    <Button x:Name="PickButton" Width="64" Height="64" Padding="0"
             HorizontalAlignment="Center" VerticalAlignment="Center"
             Background="#E86C5CE7" CornerRadius="32"
             Foreground="White" FontSize="26" FontWeight="Bold"

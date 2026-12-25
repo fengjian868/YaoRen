@@ -543,6 +543,12 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
         _plugin.Settings.QuickPickDraggable = DraggableToggle.IsChecked == true;
     }
 
+    private void OnColorClick(object? sender, RoutedEventArgs e)
+    {
+        if (_plugin == null || sender is not Button { Tag: string color }) return;
+        _plugin.Settings.QuickPickColor = color;
+    }
+
     // ---------- 历史记录 ----------
 
     private void RefreshHistory()

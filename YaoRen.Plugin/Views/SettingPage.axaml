@@ -212,12 +212,25 @@
                                 <ComboBoxItem Content="方框"/>
                             </ComboBox>
                             <TextBlock Text="大小" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                            <NumericUpDown x:Name="SizeBox" Minimum="32" Maximum="96" Increment="4"
+                            <NumericUpDown x:Name="SizeBox" Minimum="40" Maximum="128" Increment="4"
                                            Width="110" Height="34" ValueChanged="OnSizeChanged"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="颜色" VerticalAlignment="Center"/>
+                            <Button Tag="#E86C5CE7" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#E86C5CE7" CornerRadius="14"/>
+                            <Button Tag="#EE3B82F6" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EE3B82F6" CornerRadius="14"/>
+                            <Button Tag="#EE0EA5E9" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EE0EA5E9" CornerRadius="14"/>
+                            <Button Tag="#EE06B6D4" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EE06B6D4" CornerRadius="14"/>
+                            <Button Tag="#EE10B981" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EE10B981" CornerRadius="14"/>
+                            <Button Tag="#EEF59E0B" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EEF59E0B" CornerRadius="14"/>
+                            <Button Tag="#EEEF4444" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EEEF4444" CornerRadius="14"/>
+                            <Button Tag="#EEEC4899" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EEEC4899" CornerRadius="14"/>
+                            <Button Tag="#EE64748B" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EE64748B" CornerRadius="14"/>
+                            <Button Tag="#EE1F2229" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#EE1F2229" CornerRadius="14"/>
                         </StackPanel>
                         <ToggleSwitch x:Name="DraggableToggle" Content="允许拖动换位置"
                                       IsCheckedChanged="OnDraggableChanged"/>
-                        <TextBlock Text="提示：拖动开关关闭后，悬浮球只能点击抽取，不会误移动。" FontSize="11" Opacity="0.7"/>
+                        <TextBlock Text="提示：拖动开关关闭后，悬浮球只能点击抽取，不会误移动。拖动后的位置会自动记住。" FontSize="11" Opacity="0.7"/>
                     </StackPanel>
                 </fa:SettingsExpanderItem>
             </fa:SettingsExpander>

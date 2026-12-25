@@ -29,21 +29,49 @@ public partial class DrawWindow : Window
 
         RollText.Text = "...";
 
-        // 屏幕中央偏上显示
-        var screens = Screens.All;
-        if (screens.Count > 0)
-        {
-            var workArea = screens[0].WorkingArea;
-            Position = new PixelPoint(
-                (int)(workArea.X + (workArea.Width - 560) / 2),
-                (int)(workArea.Y + workArea.Height * 0.32));
-        }
-
         token.Register(CloseSafe);
 
         _timer.Interval = TimeSpan.FromMilliseconds(_interval);
         _timer.Tick += OnRollTick;
         _timer.Start();
+    }
+
+    /// <summary>按窗口实际尺寸（含 DPI 换算）水平居中、垂直 35% 处显示。</summary>
+    private void CenterOnScreen()
+    {
+        try
+        {
+            var screens = Screens.All;
+            if (screens.Count == 0 || Bounds.Width <= 0)
+            {
+                return;
+            }
+
+            var area = screens[0].WorkingArea;
+            var w = (int)(Bounds.Width * RenderScaling);
+            var h = (int)(Bounds.Height * RenderScaling);
+            Position = new PixelPoint(
+                area.X + Math.Max(0, (area.Width - w) / 2),
+                area.Y + Math.Max(0, (int)((area.Height - h) * 0.35)));
+        }
+        catch
+        {
+            // 屏幕信息不可用时跳过
+        }
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        // 滚动文字长短变化导致窗口尺寸变化时保持居中
+        PropertyChanged += (_, args) =>
+        {
+            if (args.Property?.Name == nameof(Bounds))
+            {
+                CenterOnScreen();
+            }
+        };
+        CenterOnScreen();
     }
 
     private void OnRollTick(object? sender, EventArgs e)

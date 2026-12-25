@@ -26,9 +26,10 @@ public class Settings : INotifyPropertyChanged
     private bool _showQuickPick;
     private double _quickPickX = -1;
     private double _quickPickY = -1;
-    private double _quickPickSize = 64;
+    private double _quickPickSize = 80;
     private bool _quickPickDraggable = true;
     private QuickPickShape _quickPickShape = QuickPickShape.Ball;
+    private string _quickPickColor = "#E86C5CE7";
     private int _historyRetentionDays = 60;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -74,11 +75,11 @@ public class Settings : INotifyPropertyChanged
         set => SetField(ref _enableLessonLinkage, value);
     }
 
-    /// <summary>悬浮摇人球大小（像素，32~96）。</summary>
+    /// <summary>悬浮摇人球大小（像素，40~128）。</summary>
     public double QuickPickSize
     {
         get => _quickPickSize;
-        set => SetField(ref _quickPickSize, Math.Clamp(value, 32, 96));
+        set => SetField(ref _quickPickSize, Math.Clamp(value, 40, 128));
     }
 
     /// <summary>悬浮摇人球是否可以拖动换位置。</summary>
@@ -93,6 +94,13 @@ public class Settings : INotifyPropertyChanged
     {
         get => _quickPickShape;
         set => SetField(ref _quickPickShape, value);
+    }
+
+    /// <summary>悬浮摇人球颜色（#AARRGGBB）。</summary>
+    public string QuickPickColor
+    {
+        get => _quickPickColor;
+        set => SetField(ref _quickPickColor, string.IsNullOrWhiteSpace(value) ? "#E86C5CE7" : value.Trim());
     }
 
     // ---------- 抽取 ----------

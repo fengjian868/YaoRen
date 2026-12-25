@@ -16,7 +16,8 @@ public partial class QuickPickWindow : Window
     private const double DragThreshold = 6;
 
     private readonly Plugin _plugin;
-    private Point _lastPointerScreen;
+    private Point _startPointer;
+    private PixelPoint _startWindowPos;
     private bool _dragging;
     private bool _suppressClick;
 
@@ -38,6 +39,7 @@ public partial class QuickPickWindow : Window
         if (e.PropertyName is nameof(Models.Settings.QuickPickSize)
             or nameof(Models.Settings.QuickPickShape)
             or nameof(Models.Settings.QuickPickDraggable)
+            or nameof(Models.Settings.QuickPickColor)
             or nameof(Models.Settings.ActiveRosterId))
         {
             Dispatcher.UIThread.Post(() =>
@@ -51,18 +53,22 @@ public partial class QuickPickWindow : Window
         }
     }
 
-    /// <summary>按设置应用悬浮球的大小、外形与文字。</summary>
+    /// <summary>按设置应用悬浮球的大小、外形、颜色与文字。</summary>
     private void ApplyAppearance()
     {
-        var size = Math.Clamp(_plugin.Settings.QuickPickSize, 32, 96);
+        var size = Math.Clamp(_plugin.Settings.QuickPickSize, 40, 128);
         Width = size + 12;
         Height = size + 12;
         PickButton.Width = size;
         PickButton.Height = size;
-        PickButton.FontSize = Math.Max(15, size * 0.42);
+        PickButton.FontSize = Math.Max(16, size * 0.42);
         PickButton.CornerRadius = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Ball
             ? new CornerRadius(size / 2)
             : new CornerRadius(14);
+        if (Color.TryParse(_plugin.Settings.QuickPickColor, out var color))
+        {
+            PickButton.Background = new SolidColorBrush(color);
+        }
     }
 
     public void RestorePosition()
@@ -100,15 +106,18 @@ public partial class QuickPickWindow : Window
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            _lastPointerScreen = e.GetPosition(null);
-            _dragging = _plugin.Settings.QuickPickDraggable;
-            _suppressClick = false;
-            if (_dragging)
-            {
-                e.Pointer.Capture(PickButton);
-            }
+            return;
+        }
+
+        _dragging = _plugin.Settings.QuickPickDraggable;
+        _suppressClick = false;
+        _startPointer = e.GetPosition(this);
+        _startWindowPos = Position;
+        if (_dragging)
+        {
+            e.Pointer.Capture(PickButton);
         }
     }
 
@@ -120,21 +129,18 @@ public partial class QuickPickWindow : Window
             return;
         }
 
-        var current = e.GetPosition(null);
-        var dx = current.X - _lastPointerScreen.X;
-        var dy = current.Y - _lastPointerScreen.Y;
-        if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5)
-        {
-            return;
-        }
-
-        if (Math.Abs(dx) > DragThreshold || Math.Abs(dy) > DragThreshold)
+        // 指针相对窗口的位移即为屏幕位移（窗口移动会被一起算入），直接叠加到当前窗口位置
+        var current = e.GetPosition(this);
+        var dxDip = current.X - _startPointer.X;
+        var dyDip = current.Y - _startPointer.Y;
+        if (Math.Max(Math.Abs(dxDip), Math.Abs(dyDip)) * RenderScaling > DragThreshold)
         {
             _suppressClick = true;
         }
 
-        Position = new PixelPoint(Position.X + (int)dx, Position.Y + (int)dy);
-        _lastPointerScreen = current;
+        var dx = (int)Math.Round(dxDip * RenderScaling);
+        var dy = (int)Math.Round(dyDip * RenderScaling);
+        Position = new PixelPoint(Position.X + dx, Position.Y + dy);
     }
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)

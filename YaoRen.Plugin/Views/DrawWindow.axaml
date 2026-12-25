@@ -12,15 +12,15 @@
         Topmost="True"
         SizeToContent="WidthAndHeight">
     <Border Background="#EE1F2229"
-            CornerRadius="18"
-            Padding="42,28"
+            CornerRadius="22"
+            Padding="56,40"
             Margin="18"
             BoxShadow="0 8 32 0 #66000000">
         <StackPanel>
             <TextBlock x:Name="RollText" Text="..."
-                       Foreground="#FFFFFFFF" FontSize="54" FontWeight="Bold"
+                       Foreground="#FFFFFFFF" FontSize="80" FontWeight="Bold"
                        HorizontalAlignment="Center" TextAlignment="Center"
-                       MaxWidth="480" TextWrapping="Wrap"/>
+                       MaxWidth="720" TextWrapping="Wrap"/>
         </StackPanel>
     </Border>
 </Window>
