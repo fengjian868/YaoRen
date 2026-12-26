@@ -28,8 +28,9 @@ public class Settings : INotifyPropertyChanged
     private double _quickPickY = -1;
     private double _quickPickSize = 80;
     private bool _quickPickDraggable = true;
-    private QuickPickShape _quickPickShape = QuickPickShape.Ball;
+    private QuickPickShape _quickPickShape = QuickPickShape.Full;
     private string _quickPickColor = "#E86C5CE7";
+    private bool _quickPickMiniLiquidGlass = true;
     private int _historyRetentionDays = 60;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -101,6 +102,13 @@ public class Settings : INotifyPropertyChanged
     {
         get => _quickPickColor;
         set => SetField(ref _quickPickColor, string.IsNullOrWhiteSpace(value) ? "#E86C5CE7" : value.Trim());
+    }
+
+    /// <summary>Mini 布局使用 LiquidGlass（毛玻璃）效果；仅 Mini 布局生效。</summary>
+    public bool QuickPickMiniLiquidGlass
+    {
+        get => _quickPickMiniLiquidGlass;
+        set => SetField(ref _quickPickMiniLiquidGlass, value);
     }
 
     // ---------- 抽取 ----------

@@ -63,7 +63,8 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
         SpeechBeforeBox.Text = _plugin.Settings.SpeechBeforeText;
         SpeechAfterBox.Text = _plugin.Settings.SpeechAfterText;
         QuickPickToggle.IsChecked = _plugin.Settings.ShowQuickPick;
-        ShapeBox.SelectedIndex = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Square ? 1 : 0;
+        ShapeBox.SelectedIndex = Math.Clamp((int)_plugin.Settings.QuickPickShape, 0, 2);
+        MiniThemeBox.SelectedIndex = _plugin.Settings.QuickPickMiniLiquidGlass ? 0 : 1;
         SizeBox.Value = (decimal)_plugin.Settings.QuickPickSize;
         DraggableToggle.IsChecked = _plugin.Settings.QuickPickDraggable;
     }
@@ -508,8 +509,14 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
     {
         if (_plugin == null) return;
         _plugin.Settings.QuickPickShape = ShapeBox.SelectedIndex < 0
-            ? Models.QuickPickShape.Pill
+            ? Models.QuickPickShape.Full
             : (Models.QuickPickShape)ShapeBox.SelectedIndex;
+    }
+
+    private void OnMiniThemeChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_plugin == null) return;
+        _plugin.Settings.QuickPickMiniLiquidGlass = MiniThemeBox.SelectedIndex != 1;
     }
 
     private void OnSizeChanged(object? sender, NumericUpDownValueChangedEventArgs e)

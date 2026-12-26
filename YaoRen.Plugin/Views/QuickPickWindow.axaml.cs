@@ -55,6 +55,7 @@ public partial class QuickPickWindow : Window
             or nameof(Models.Settings.QuickPickShape)
             or nameof(Models.Settings.QuickPickDraggable)
             or nameof(Models.Settings.QuickPickColor)
+            or nameof(Models.Settings.QuickPickMiniLiquidGlass)
             or nameof(Models.Settings.ActiveRosterId))
         {
             Dispatcher.UIThread.Post(() =>
@@ -75,42 +76,34 @@ public partial class QuickPickWindow : Window
         var color = Color.TryParse(_plugin.Settings.QuickPickColor, out var c)
             ? c
             : Color.Parse("#E86C5CE7");
+        var layout = _plugin.Settings.QuickPickShape;
+        var h = Math.Clamp((int)(size * 0.62), 36, 64);
+        var isFull = layout == Models.QuickPickShape.Full;
+        var isMini = layout == Models.QuickPickShape.Mini;
 
-        if (_plugin.Settings.QuickPickShape == Models.QuickPickShape.Pill)
-        {
-            // 胶囊：图标 + 文字（参考图样式），旁边配一个重置本轮小按钮
-            var h = Math.Clamp((int)(size * 0.62), 34, 64);
-            PickButton.Width = double.NaN;
-            PickButton.Height = h;
-            PickButton.Padding = new Thickness(Math.Max(14, h * 0.35), 0);
-            PickButton.CornerRadius = new CornerRadius(h / 2);
-            PickButton.FontSize = Math.Max(14, h * 0.44);
-            BallContent.IsVisible = false;
-            PillContent.IsVisible = true;
-            ResetButton.IsVisible = true;
-            ResetButton.Width = h;
-            ResetButton.Height = h;
-            ResetButton.Padding = new Thickness(0);
-            ResetButton.CornerRadius = new CornerRadius(10);
-            ResetIcon.FontSize = Math.Max(14, h * 0.46);
-            ResetButton.Background = new SolidColorBrush(color);
-        }
-        else
-        {
-            // 圆球 / 方框：单一「抽」字按钮
-            PickButton.Width = size;
-            PickButton.Height = size;
-            PickButton.Padding = new Thickness(0);
-            PickButton.FontSize = Math.Max(16, size * 0.42);
-            PickButton.CornerRadius = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Ball
-                ? new CornerRadius(size / 2)
-                : new CornerRadius(14);
-            BallContent.IsVisible = true;
-            PillContent.IsVisible = false;
-            ResetButton.IsVisible = false;
-        }
-
+        // 主按钮：完整 = 图标+文字加宽；紧凑/Mini = 仅图标方形；Mini 收成圆形
+        PickButton.Height = h;
+        PickButton.Padding = new Thickness(0);
+        PickButton.Width = isFull ? (int)(h * 1.62) : h;
+        PickButton.CornerRadius = isMini ? new CornerRadius(h / 2) : new CornerRadius(10);
+        PickIcon.FontSize = h * 0.5;
+        PickText.IsVisible = isFull;
+        PickText.FontSize = h * 0.42;
         PickButton.Background = new SolidColorBrush(color);
+
+        // 附属「重置本轮」按钮：完整/紧凑显示，Mini 隐藏
+        ResetButton.IsVisible = !isMini;
+        ResetButton.Width = h;
+        ResetButton.Height = h;
+        ResetButton.Padding = new Thickness(0);
+        ResetButton.CornerRadius = new CornerRadius(10);
+        ResetIcon.FontSize = h * 0.5;
+        ResetButton.Background = new SolidColorBrush(color);
+
+        // LiquidGlass：完整/紧凑布局启用毛玻璃；Mini 按主题设置
+        TransparencyLevelHint = isMini && !_plugin.Settings.QuickPickMiniLiquidGlass
+            ? new List<WindowTransparencyLevel> { WindowTransparencyLevel.Transparent }
+            : new List<WindowTransparencyLevel> { WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Transparent };
     }
 
     public void RestorePosition()

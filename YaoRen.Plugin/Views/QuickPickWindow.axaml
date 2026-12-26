@@ -4,35 +4,34 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ci="clr-namespace:ClassIsland.Core.Controls;assembly=ClassIsland.Core"
         xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
-        mc:Ignorable="d" d:DesignWidth="150" d:DesignHeight="48"
+        mc:Ignorable="d" d:DesignWidth="150" d:DesignHeight="62"
         x:Class="YaoRen.Plugin.Views.QuickPickWindow"
         SystemDecorations="None"
-        TransparencyLevelHint="Transparent"
         Background="Transparent"
         CanResize="False"
         ShowInTaskbar="False"
         Topmost="True"
         SizeToContent="WidthAndHeight">
-    <StackPanel Orientation="Horizontal" Spacing="6"
-                HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Button x:Name="PickButton" Height="44" Padding="14,0"
+    <!-- 布局模仿 IslandCaller：主按钮 + 附属按钮的横向排列，间距/边距同款 -->
+    <StackPanel Orientation="Horizontal" Spacing="7" Margin="7"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
-                Background="#E86C5CE7" CornerRadius="22"
-                Foreground="White" FontSize="19" FontWeight="Bold"
-                Click="OnPickClick">
-            <Grid>
-                <StackPanel x:Name="PillContent" Orientation="Horizontal" Spacing="6" IsVisible="False">
-                    <ci:IconText Glyph="&#xE77B;" Text="抽人"/>
-                </StackPanel>
-                <TextBlock x:Name="BallContent" Text="抽" IsVisible="True"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
-        </Button>
-        <Button x:Name="ResetButton" Width="34" Height="34" Padding="0"
+                Background="Transparent">
+        <Button x:Name="PickButton" Height="44" Padding="0"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
                 Background="#E86C5CE7" CornerRadius="10"
-                Foreground="White" IsVisible="False"
+                Foreground="White"
+                Click="OnPickClick">
+            <StackPanel Orientation="Horizontal" Spacing="3"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ci:FluentIcon x:Name="PickIcon" Glyph="&#xE77B;" Foreground="White" FontSize="24"/>
+                <TextBlock x:Name="PickText" Text="抽人" FontWeight="Medium"
+                           VerticalAlignment="Center" Foreground="White"/>
+            </StackPanel>
+        </Button>
+        <Button x:Name="ResetButton" Width="40" Height="44" Padding="0"
+                Background="#E86C5CE7" CornerRadius="10"
                 Click="OnResetClick" ToolTip.Tip="重置本轮（抽中过的人重新可被抽到）">
-            <fa:SymbolIcon x:Name="ResetIcon" Symbol="Refresh" Foreground="White" FontSize="15"/>
+            <ci:FluentIcon x:Name="ResetIcon" Glyph="&#xE72C;" Foreground="White" FontSize="24"/>
         </Button>
     </StackPanel>
 </Window>

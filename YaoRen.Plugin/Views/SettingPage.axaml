@@ -246,16 +246,23 @@
                 <fa:SettingsExpanderItem IsClickEnabled="false">
                     <StackPanel Spacing="8" Margin="0,4">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="外形" VerticalAlignment="Center"/>
+                            <TextBlock Text="布局" VerticalAlignment="Center"/>
                             <ComboBox x:Name="ShapeBox" Width="120" Height="34" SelectionChanged="OnShapeChanged">
-                                <ComboBoxItem Content="胶囊"/>
-                                <ComboBoxItem Content="圆球"/>
-                                <ComboBoxItem Content="方框"/>
+                                <ComboBoxItem Content="完整"/>
+                                <ComboBoxItem Content="紧凑"/>
+                                <ComboBoxItem Content="Mini"/>
+                            </ComboBox>
+                            <TextBlock Text="主题" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            <ComboBox x:Name="MiniThemeBox" Width="150" Height="34" SelectionChanged="OnMiniThemeChanged">
+                                <ComboBoxItem Content="LiquidGlass"/>
+                                <ComboBoxItem Content="Fluent"/>
                             </ComboBox>
                             <TextBlock Text="大小" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             <NumericUpDown x:Name="SizeBox" Minimum="40" Maximum="128" Increment="4"
                                            Width="110" Height="34" ValueChanged="OnSizeChanged"/>
                         </StackPanel>
+                        <TextBlock Text="LiquidGlass 为毛玻璃效果，仅 Mini 布局生效；完整和紧凑布局使用 Fluent 外观。"
+                                   FontSize="11" Opacity="0.7"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="颜色" VerticalAlignment="Center"/>
                             <Button Tag="#E86C5CE7" Click="OnColorClick" Width="28" Height="28" Padding="0" Background="#E86C5CE7" CornerRadius="14"/>

@@ -28,18 +28,18 @@ public enum DrawMode
 }
 
 /// <summary>
-/// 悬浮抽人按钮的外形。
+/// 悬浮窗布局（模仿 IslandCaller 的三档布局）。
 /// </summary>
 public enum QuickPickShape
 {
-    /// <summary>胶囊：图标 + 文字的圆角按钮（参考图样式，配一个重置本轮小按钮）。</summary>
-    Pill = 0,
+    /// <summary>完整：图标 +「抽人」文字按钮，配「重置本轮」按钮。</summary>
+    Full = 0,
 
-    /// <summary>圆球。</summary>
-    Ball = 1,
+    /// <summary>紧凑：仅图标的方形按钮，配「重置本轮」按钮。</summary>
+    Compact = 1,
 
-    /// <summary>方框（圆角矩形）。</summary>
-    Square = 2
+    /// <summary>Mini：仅图标的圆形小按钮，无附属按钮。</summary>
+    Mini = 2
 }
 
 /// <summary>
