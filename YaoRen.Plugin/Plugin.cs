@@ -260,4 +260,12 @@ public class Plugin : PluginBase
     {
         PickAsync(Settings.QuickPickCount, Settings.QuickPickGender);
     }
+
+    /// <summary>重置当前轮次：抽中过的人重新可被抽到。</summary>
+    public void ResetRound()
+    {
+        _draw?.ResetRound();
+        var logger = IAppHost.TryGetService<ILogger<Plugin>>();
+        logger?.LogInformation("摇人器：本轮记录已重置。");
+    }
 }

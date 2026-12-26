@@ -108,6 +108,10 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
     {
         var roster = _rosters.ActiveRoster;
         _studentRows = roster?.Students.Select(s => new StudentRow(s)).ToList() ?? new List<StudentRow>();
+        for (var i = 0; i < _studentRows.Count; i++)
+        {
+            _studentRows[i].Index = i + 1;
+        }
         StudentList.ItemsSource = _studentRows;
     }
 
@@ -177,41 +181,25 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
         await CommonTaskDialogs.ShowDialog("摇人器", $"名单「{item.Name}」已删除。");
     }
 
-    private async void OnAddStudentsClick(object? sender, RoutedEventArgs e)
+    private void OnAddBlankStudentClick(object? sender, RoutedEventArgs e)
     {
-        var roster = _rosters.ActiveRoster;
-        if (roster == null)
+        if (_rosters.ActiveRoster is not { } roster)
         {
             return;
         }
 
-        var text = AddStudentBox.Text;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return;
-        }
-
-        // 支持空格批量添加（中文姓名场景），逗号/顿号也可作为分隔
-        var names = text.Split(new[] { ' ', '　', ',', '，', '、', ';' }, StringSplitOptions.RemoveEmptyEntries |
-                                                                      StringSplitOptions.TrimEntries);
+        // 新名字自动编号避免重复，用户随后在姓名框里修改
+        var name = "新同学";
         var existing = new HashSet<string>(roster.Students.Select(s => s.Name));
-        var added = 0;
-        foreach (var name in names)
+        var n = 1;
+        while (existing.Contains(name))
         {
-            if (existing.Add(name))
-            {
-                roster.Students.Add(new Student { Name = name });
-                added++;
-            }
+            name = $"新同学{n++}";
         }
 
+        roster.Students.Add(new Student { Name = name });
         SaveCurrentRoster();
-        AddStudentBox.Text = "";
         RefreshStudents();
-        if (added < names.Length)
-        {
-            await CommonTaskDialogs.ShowDialog("摇人器", $"已添加 {added} 人（跳过 {names.Length - added} 个重复姓名）。");
-        }
     }
 
     private void OnRemoveStudentClick(object? sender, RoutedEventArgs e)
@@ -236,14 +224,6 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
                 _ => Models.Gender.Unknown
             };
             row.RefreshGender();
-            SaveCurrentRoster();
-        }
-    }
-
-    private void OnExcludeChanged(object? sender, RoutedEventArgs e)
-    {
-        if (sender is CheckBox { DataContext: StudentRow })
-        {
             SaveCurrentRoster();
         }
     }
@@ -527,8 +507,9 @@ public partial class SettingPage : ClassIsland.Core.Abstractions.Controls.Settin
     private void OnShapeChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_plugin == null) return;
-        _plugin.Settings.QuickPickShape =
-            ShapeBox.SelectedIndex == 1 ? Models.QuickPickShape.Square : Models.QuickPickShape.Ball;
+        _plugin.Settings.QuickPickShape = ShapeBox.SelectedIndex < 0
+            ? Models.QuickPickShape.Pill
+            : (Models.QuickPickShape)ShapeBox.SelectedIndex;
     }
 
     private void OnSizeChanged(object? sender, NumericUpDownValueChangedEventArgs e)

@@ -28,15 +28,18 @@ public enum DrawMode
 }
 
 /// <summary>
-/// 悬浮摇人球的外形。
+/// 悬浮抽人按钮的外形。
 /// </summary>
 public enum QuickPickShape
 {
+    /// <summary>胶囊：图标 + 文字的圆角按钮（参考图样式，配一个重置本轮小按钮）。</summary>
+    Pill = 0,
+
     /// <summary>圆球。</summary>
-    Ball = 0,
+    Ball = 1,
 
     /// <summary>方框（圆角矩形）。</summary>
-    Square = 1
+    Square = 2
 }
 
 /// <summary>

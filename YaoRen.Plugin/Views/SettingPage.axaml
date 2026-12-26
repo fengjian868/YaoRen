@@ -37,29 +37,69 @@
             </fa:SettingsExpander>
 
             <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE8B5;}"
-                                   Header="学生列表"
-                                   Description="直接编辑姓名 / 分组 / 权重；权重 0 表示不参与抽取">
+                                   Header="档案编辑"
+                                   Description="编辑点名时使用的名单：姓名、性别与手动权重">
                 <fa:SettingsExpanderItem IsClickEnabled="false">
-                    <StackPanel Spacing="8" Margin="0,4">
-                        <ListBox x:Name="StudentList" Height="230" SelectionMode="Single">
+                    <StackPanel Spacing="8" Margin="0,4" Width="640" HorizontalAlignment="Left">
+                        <!-- 表头 -->
+                        <Grid ColumnDefinitions="36,130,52,*,40" Margin="4,0,4,0" Opacity="0.7">
+                            <TextBlock Grid.Column="0" Text="序号" FontSize="12"/>
+                            <TextBlock Grid.Column="1" Text="姓名" FontSize="12"/>
+                            <TextBlock Grid.Column="2" Text="性别" FontSize="12"/>
+                            <TextBlock Grid.Column="3" Text="手动权重" FontSize="12"/>
+                        </Grid>
+                        <!-- 学生行 -->
+                        <ListBox x:Name="StudentList" MaxHeight="330" MinHeight="44" SelectionMode="Single"
+                                 Background="Transparent" BorderThickness="0" Padding="0">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBox Text="{Binding Name}" Width="110" LostFocus="OnStudentEdited"/>
-                                        <TextBox Text="{Binding Group}" Watermark="分组" Width="72" LostFocus="OnStudentEdited"/>
-                                        <TextBox Text="{Binding Weight}" Watermark="权重" Width="62" LostFocus="OnStudentEdited"/>
-                                        <Button x:Name="GenderButton" Content="{Binding GenderText}" Width="48"
-                                                Click="OnGenderClick"/>
-                                        <CheckBox IsChecked="{Binding IsExcluded}" Content="排除"
-                                                  IsCheckedChanged="OnExcludeChanged"/>
-                                        <Button Content="移除" Click="OnRemoveStudentClick"/>
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="36,130,52,*,40" Height="46">
+                                        <TextBlock Grid.Column="0" Text="{Binding IndexText}" VerticalAlignment="Center"
+                                                   HorizontalAlignment="Center" Opacity="0.85"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Name}" Watermark="姓名" Height="34"
+                                                 VerticalAlignment="Center" LostFocus="OnStudentEdited"/>
+                                        <Button Grid.Column="2" Content="{Binding GenderText}"
+                                                Background="{Binding GenderBrush}" Foreground="White"
+                                                Width="40" Height="28" CornerRadius="6" Padding="0" FontSize="12"
+                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                VerticalAlignment="Center" Click="OnGenderClick"/>
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10"
+                                                    VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <Slider Minimum="0" Maximum="2.5" Value="{Binding Weight}" Width="190"
+                                                    SmallChange="0.25" LargeChange="0.5" VerticalAlignment="Center"
+                                                    ValueChanged="OnStudentEdited"/>
+                                            <TextBlock Text="{Binding WeightText}" Width="44" VerticalAlignment="Center"
+                                                       TextAlignment="Center" Opacity="0.9"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="4" Background="#E6403A" Width="36" Height="30" CornerRadius="6"
+                                                Padding="0" VerticalAlignment="Center" Click="OnRemoveStudentClick"
+                                                ToolTip.Tip="移除该学生">
+                                            <fa:SymbolIcon Symbol="Delete" Foreground="White" FontSize="15"/>
+                                        </Button>
+                                    </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                        <!-- 操作栏 -->
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBox x:Name="AddStudentBox" Width="180" Height="34" Watermark="输入姓名（空格分隔可批量添加）"/>
-                            <Button Content="添加学生" Height="34" Classes="accent" Click="OnAddStudentsClick"/>
+                            <Button Height="34" Click="OnAddBlankStudentClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <fa:SymbolIcon Symbol="Add" FontSize="15"/>
+                                    <TextBlock Text="添加人员" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Height="34" Click="OnImportClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <fa:SymbolIcon Symbol="Import" FontSize="15"/>
+                                    <TextBlock Text="导入名单" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Height="34" Click="OnHistoryClearClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <fa:SymbolIcon Symbol="Delete" FontSize="15"/>
+                                    <TextBlock Text="清除历史记录" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </fa:SettingsExpanderItem>
@@ -208,6 +248,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="外形" VerticalAlignment="Center"/>
                             <ComboBox x:Name="ShapeBox" Width="120" Height="34" SelectionChanged="OnShapeChanged">
+                                <ComboBoxItem Content="胶囊"/>
                                 <ComboBoxItem Content="圆球"/>
                                 <ComboBoxItem Content="方框"/>
                             </ComboBox>

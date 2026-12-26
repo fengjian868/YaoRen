@@ -68,22 +68,49 @@ public partial class QuickPickWindow : Window
         }
     }
 
-    /// <summary>按设置应用悬浮球的大小、外形、颜色与文字。</summary>
+    /// <summary>按设置应用悬浮按钮的大小、外形、颜色与文字。</summary>
     private void ApplyAppearance()
     {
         var size = Math.Clamp(_plugin.Settings.QuickPickSize, 40, 128);
-        Width = size + 12;
-        Height = size + 12;
-        PickButton.Width = size;
-        PickButton.Height = size;
-        PickButton.FontSize = Math.Max(16, size * 0.42);
-        PickButton.CornerRadius = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Ball
-            ? new CornerRadius(size / 2)
-            : new CornerRadius(14);
-        if (Color.TryParse(_plugin.Settings.QuickPickColor, out var color))
+        var color = Color.TryParse(_plugin.Settings.QuickPickColor, out var c)
+            ? c
+            : Color.Parse("#E86C5CE7");
+
+        if (_plugin.Settings.QuickPickShape == Models.QuickPickShape.Pill)
         {
-            PickButton.Background = new SolidColorBrush(color);
+            // 胶囊：图标 + 文字（参考图样式），旁边配一个重置本轮小按钮
+            var h = Math.Clamp((int)(size * 0.62), 34, 64);
+            PickButton.Width = double.NaN;
+            PickButton.Height = h;
+            PickButton.Padding = new Thickness(Math.Max(14, h * 0.35), 0);
+            PickButton.CornerRadius = new CornerRadius(h / 2);
+            PickButton.FontSize = Math.Max(14, h * 0.44);
+            BallContent.IsVisible = false;
+            PillContent.IsVisible = true;
+            ResetButton.IsVisible = true;
+            ResetButton.Width = h;
+            ResetButton.Height = h;
+            ResetButton.Padding = new Thickness(0);
+            ResetButton.CornerRadius = new CornerRadius(10);
+            ResetIcon.FontSize = Math.Max(14, h * 0.46);
+            ResetButton.Background = new SolidColorBrush(color);
         }
+        else
+        {
+            // 圆球 / 方框：单一「抽」字按钮
+            PickButton.Width = size;
+            PickButton.Height = size;
+            PickButton.Padding = new Thickness(0);
+            PickButton.FontSize = Math.Max(16, size * 0.42);
+            PickButton.CornerRadius = _plugin.Settings.QuickPickShape == Models.QuickPickShape.Ball
+                ? new CornerRadius(size / 2)
+                : new CornerRadius(14);
+            BallContent.IsVisible = true;
+            PillContent.IsVisible = false;
+            ResetButton.IsVisible = false;
+        }
+
+        PickButton.Background = new SolidColorBrush(color);
     }
 
     public void RestorePosition()
@@ -205,5 +232,10 @@ public partial class QuickPickWindow : Window
             return;
         }
         _plugin.QuickPick();
+    }
+
+    private void OnResetClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        _plugin.ResetRound();
     }
 }
