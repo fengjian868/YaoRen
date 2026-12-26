@@ -42,6 +42,9 @@ public partial class QuickPickWindow : Window
         UpdateTooltip();
         _plugin.Settings.PropertyChanged += OnSettingsChanged;
         if (_plugin.Rosters != null) _plugin.Rosters.ActiveRosterChanged += UpdateTooltip;
+
+        // 关机/关闭时保存位置（OnClosed 时原生窗口已销毁，Position 会读回 (0,0) 覆盖正确值）
+        Closing += (_, _) => SavePosition();
     }
 
     private RosterService? Rosters => IAppHost.TryGetService<RosterService>();
@@ -97,6 +100,26 @@ public partial class QuickPickWindow : Window
         {
             var area = screens[0].WorkingArea;
             Position = new PixelPoint(area.X + area.Width - 120, area.Y + (int)(area.Height * 0.25));
+        }
+    }
+
+    /// <summary>Show 之后再次定位：Windows 上 Show 前设置的 Position 会被系统落位覆盖。</summary>
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        RestorePosition();
+    }
+
+    private void SavePosition()
+    {
+        try
+        {
+            _plugin.Settings.QuickPickX = Position.X;
+            _plugin.Settings.QuickPickY = Position.Y;
+        }
+        catch
+        {
+            // 窗口状态不可用时跳过
         }
     }
 
@@ -164,9 +187,8 @@ public partial class QuickPickWindow : Window
         _dragging = false;
         e.Pointer.Capture(null);
 
-        // 保存位置
-        _plugin.Settings.QuickPickX = Position.X;
-        _plugin.Settings.QuickPickY = Position.Y;
+        // 拖完立即保存
+        SavePosition();
     }
 
     private PixelPoint ToPixel(Point dip)
@@ -183,19 +205,5 @@ public partial class QuickPickWindow : Window
             return;
         }
         _plugin.QuickPick();
-    }
-
-    protected override void OnClosed(EventArgs e)
-    {
-        try
-        {
-            _plugin.Settings.QuickPickX = Position.X;
-            _plugin.Settings.QuickPickY = Position.Y;
-        }
-        catch
-        {
-            // 忽略
-        }
-        base.OnClosed(e);
     }
 }
